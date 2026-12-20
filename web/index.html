@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartPark – Intelligent Parking Slot Allocation System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">P</div>
+      <div>
+        <div class="brand-name">SmartPark</div>
+        <div class="brand-sub">Java OOP Platform</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Operations</div>
+    <button class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-view="vehicles">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>
+      <span>Vehicle Management</span>
+    </button>
+    <button class="nav-item" data-view="layout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9M15 21V9"/></svg>
+      <span>Parking Layout</span>
+    </button>
+
+    <div class="nav-group-label">Billing &amp; Control</div>
+    <button class="nav-item" data-view="pricing">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Dynamic Pricing</span>
+    </button>
+    <button class="nav-item" data-view="sessions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Timers &amp; Expiry</span>
+      <span class="nav-badge" id="expiredBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-view="checkout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>Checkout &amp; Payment</span>
+    </button>
+    <button class="nav-item" data-view="admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Admin &amp; Java OOP</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="thread-pill"><span class="pulse-dot"></span><span id="sidebarThread">Timer Thread Active</span></div>
+      <div style="color:var(--text-muted)">Ticks: <span class="mono" id="sidebarTicks">0</span></div>
+      <div style="color:var(--text-dim);margin-top:4px">Backend: Java HttpServer</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard Overview</div>
+          <div class="page-subtitle" id="pageSubtitle">Real-time metrics powered by SmartPark Java OOP backend</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="status-chip" id="topStrategyChip">Standard Pricing • 1.0x</span>
+        <span class="status-chip" id="topClock">--:--:--</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Parking Occupancy</div><div class="card-desc">Live breakdown of Available, Occupied &amp; Reserved bays</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="occupancyChart" width="420" height="220"></canvas></div>
+            <div class="legend" id="occupancyLegend"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Revenue Statistics</div><div class="card-desc">Sample vs Live revenue by vehicle category (₹)</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="revenueChart" width="420" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Vehicle Type Distribution</div><div class="card-desc">Currently parked vehicles by OOP subclass</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="vehicleChart" width="420" height="220"></canvas></div>
+            <div class="legend" id="vehicleLegend"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Peak Parking Hours</div><div class="card-desc">Hourly load profile (24-hour curve + live current hour)</div></div>
+            </div>
+            <div class="chart-wrap"><canvas id="peakChart" width="420" height="220"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VEHICLE MANAGEMENT -->
+      <section class="view" id="view-vehicles">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Register New Vehicle</div><div class="card-desc">Instantiates Bike, Car, or Truck subclass extending abstract Vehicle.java</div></div>
+          </div>
+          <form id="registerForm" class="form-grid">
+            <div class="field"><label>Owner Name</label><input id="regOwner" required placeholder="e.g. Siddharth Rao" /></div>
+            <div class="field"><label>Registration Number</label><input id="regNumber" required placeholder="e.g. KA-01-XY-9999" /></div>
+            <div class="field"><label>Vehicle Type</label>
+              <select id="regType">
+                <option value="BIKE">Bike (Compact Bay)</option>
+                <option value="CAR" selected>Car (Standard Bay)</option>
+                <option value="TRUCK">Truck (Heavy Bay)</option>
+              </select>
+            </div>
+            <div class="field"><label>Contact Number</label><input id="regContact" required placeholder="+91-9876543210" /></div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="submit" class="btn">Register Vehicle</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Registered Vehicles</div><div class="card-desc">Distinguishes pre-seeded sample records from newly registered vehicles</div></div>
+            <input id="vehicleSearch" placeholder="Search plate or owner..." style="min-width:220px" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Reg Number</th><th>Owner</th><th>Type</th><th>Contact</th><th>Rate/Hr</th><th>Record</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="vehiclesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARKING LAYOUT -->
+      <section class="view" id="view-layout">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Auto-Allocate Parking Slot</div><div class="card-desc">Automatically assigns the first available bay matching the vehicle's category</div></div>
+            <div style="display:flex;gap:12px;font-size:12px">
+              <span class="badge badge-green">● Available</span>
+              <span class="badge badge-red">● Occupied</span>
+              <span class="badge badge-yellow">● Reserved</span>
+            </div>
+          </div>
+          <form id="parkForm" class="form-grid">
+            <div class="field"><label>Registration Number</label><input id="parkReg" required placeholder="KA-01-XY-9999" /></div>
+            <div class="field"><label>Owner Name (if new)</label><input id="parkOwner" placeholder="Driver / Owner Name" /></div>
+            <div class="field"><label>Vehicle Type</label>
+              <select id="parkType">
+                <option value="BIKE">Bike</option>
+                <option value="CAR" selected>Car</option>
+                <option value="TRUCK">Truck</option>
+              </select>
+            </div>
+            <div class="field"><label>Contact (if new)</label><input id="parkContact" placeholder="+91-9800000000" /></div>
+            <div class="field"><label>Duration (Minutes)</label><input id="parkDuration" type="number" min="1" max="1440" value="60" required /></div>
+            <div class="field" style="justify-content:flex-end"><button type="submit" class="btn btn-success">Auto-Allocate Slot</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Visual Parking Layout</div><div class="card-desc">Click any occupied (red) slot to inspect vehicle details &amp; session timer</div></div>
+          </div>
+          <div id="parkingZones"></div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC PRICING -->
+      <section class="view" id="view-pricing">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Pricing Strategy Pattern</div><div class="card-desc">Swap PricingStrategy implementations at runtime in ParkingManager</div></div>
+          </div>
+          <div class="grid-3" id="strategyCards"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Configure Base Hourly Rates</div><div class="card-desc">Admin controls persisted inside Java ParkingManager</div></div>
+            </div>
+            <form id="ratesForm" style="display:flex;flex-direction:column;gap:12px">
+              <div class="field"><label>Bike Base Hourly Rate (₹)</label><input id="rateBike" type="number" step="1" min="1" required /></div>
+              <div class="field"><label>Car Base Hourly Rate (₹)</label><input id="rateCar" type="number" step="1" min="1" required /></div>
+              <div class="field"><label>Truck Base Hourly Rate (₹)</label><input id="rateTruck" type="number" step="1" min="1" required /></div>
+              <button type="submit" class="btn">Save Hourly Rates</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Dynamic Fee Estimator</div><div class="card-desc">Live preview using the active Java PricingStrategy</div></div>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="field"><label>Vehicle Category</label>
+                <select id="estType"><option value="BIKE">Bike</option><option value="CAR" selected>Car</option><option value="TRUCK">Truck</option></select>
+              </div>
+              <div class="field"><label>Parking Duration (Hours)</label><input id="estHours" type="number" step="0.5" min="0.5" max="48" value="2" /></div>
+            </div>
+            <div class="receipt-box" id="estimatorOutput"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIMERS & EXPIRY -->
+      <section class="view" id="view-sessions">
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Active Parking Sessions</div><div class="card-desc">Monitored every 1s by Java ScheduledExecutorService (ParkingTimer.java)</div></div>
+              <span class="badge badge-blue" id="sessionThreadBadge">SmartPark-Timer-Thread</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Vehicle</th><th>Slot</th><th>Elapsed</th><th>Remaining / Expiry</th><th>Fee (Est.)</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="sessionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Expiry &amp; System Notifications</div><div class="card-desc">Alerts pushed when sessions expire</div></div>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHECKOUT & PAYMENT -->
+      <section class="view" id="view-checkout">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Checkout &amp; Payment Lookup</div><div class="card-desc">Search by registration number, calculate final fee &amp; release slot</div></div>
+            </div>
+            <form id="lookupForm" style="display:flex;gap:10px;margin-bottom:16px">
+              <input id="checkoutSearch" placeholder="Enter Registration Number (e.g. KA-01-MJ-4821)" style="flex:1" required />
+              <button type="submit" class="btn">Search</button>
+            </form>
+            <div id="checkoutPreview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Digital Parking Receipt</div><div class="card-desc">Generated by Payment.java after checkout</div></div>
+              <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">Print Receipt</button>
+            </div>
+            <div id="receiptPreview" style="color:var(--text-muted)">Complete a checkout to generate a digital receipt, or click a recent receipt in Admin History.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN & JAVA OOP -->
+      <section class="view" id="view-admin">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Manage Parking Slots</div><div class="card-desc">Add slots, toggle Reserved/Available status, or remove unoccupied slots</div></div>
+            </div>
+            <form id="addSlotForm" class="form-grid" style="margin-bottom:16px">
+              <div class="field"><label>Slot ID</label><input id="newSlotId" placeholder="C-111" required /></div>
+              <div class="field"><label>Category</label>
+                <select id="newSlotCat"><option value="BIKE">Bike</option><option value="CAR" selected>Car</option><option value="TRUCK">Truck</option></select>
+              </div>
+              <div class="field"><label>Floor</label><input id="newSlotFloor" type="number" min="1" max="10" value="1" /></div>
+              <div class="field"><label>Initial Status</label>
+                <select id="newSlotStatus"><option value="AVAILABLE">Available</option><option value="RESERVED">Reserved</option></select>
+              </div>
+              <div class="field" style="justify-content:flex-end"><button type="submit" class="btn">Add Slot</button></div>
+            </form>
+            <div class="table-wrap" style="max-height:300px;overflow-y:auto">
+              <table>
+                <thead><tr><th>Slot</th><th>Category</th><th>Zone</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="adminSlotsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Parking History &amp; Revenue Report</div><div class="card-desc">Completed payments with Sample vs Live record separation</div></div>
+            <div id="revenueSummaryBadges" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Receipt</th><th>Vehicle</th><th>Slot</th><th>Strategy</th><th>Duration</th><th>Method</th><th>Amount</th><th>Record</th><th>Receipt</th></tr></thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Slot Detail Modal -->
+<div class="modal-backdrop" id="slotModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title" id="modalSlotTitle">Slot Details</div>
+      <button class="btn btn-secondary btn-sm" id="closeModalBtn">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="app.js"></script>
+</body>
+</html>
